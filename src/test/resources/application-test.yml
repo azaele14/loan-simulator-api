@@ -1,0 +1,8 @@
+# Valores solo para pruebas. La URL, el usuario y la contraseña los reemplaza Testcontainers.
+spring:
+  datasource:
+    username: test
+    password: test
+
+jwt:
+  secret: clave-solo-para-pruebas-de-al-menos-32-caracteres

@@ -39,6 +39,7 @@ logs/
 # Usa variables de entorno o application-prod.yml (excluido aquí)
 application-prod.yml
 application-local.yml
+.env
 
 # Spring Boot packaged app
 *.jar

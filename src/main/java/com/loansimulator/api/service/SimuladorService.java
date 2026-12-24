@@ -7,8 +7,6 @@ import com.loansimulator.api.entity.*;
 import com.loansimulator.api.exception.ResourceNotFoundException;
 import com.loansimulator.api.repository.*;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.ParameterMode;
-import jakarta.persistence.StoredProcedureQuery;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -99,23 +97,17 @@ public class SimuladorService {
                                              int numPeriodos, String metodo) {
         log.debug("Invocando generar_tabla_amortizacion para simulacion_id={}", simulacionId);
 
-        StoredProcedureQuery query = entityManager
-                .createStoredProcedureQuery("generar_tabla_amortizacion");
-
-        query.registerStoredProcedureParameter(1, Long.class,       ParameterMode.IN);
-        query.registerStoredProcedureParameter(2, BigDecimal.class, ParameterMode.IN);
-        query.registerStoredProcedureParameter(3, BigDecimal.class, ParameterMode.IN);
-        query.registerStoredProcedureParameter(4, Integer.class,    ParameterMode.IN);
-        query.registerStoredProcedureParameter(5, Integer.class,    ParameterMode.IN);
-        query.registerStoredProcedureParameter(6, String.class,     ParameterMode.IN);
-
-        query.setParameter(1, simulacionId);
-        query.setParameter(2, monto);
-        query.setParameter(3, tasaTea);
-        query.setParameter(4, periodosAnio);
-        query.setParameter(5, numPeriodos);
-        query.setParameter(6, metodo);
-
-        query.execute();
+        // Es una función (RETURNS VOID), no un procedimiento: PostgreSQL no permite invocarla con CALL.
+        entityManager.createNativeQuery("""
+                        SELECT 1 FROM generar_tabla_amortizacion(
+                            :simulacionId, :monto, :tasaTea, :periodosAnio, :numPeriodos, :metodo)
+                        """)
+                .setParameter("simulacionId", simulacionId)
+                .setParameter("monto", monto)
+                .setParameter("tasaTea", tasaTea)
+                .setParameter("periodosAnio", periodosAnio)
+                .setParameter("numPeriodos", numPeriodos)
+                .setParameter("metodo", metodo)
+                .getSingleResult();
     }
 }

@@ -15,21 +15,33 @@ API REST para simulación de créditos con tablas de amortización generadas en 
 
 ---
 
-## Levantar la base de datos
+## Ejecutar el proyecto
+
+Las credenciales de la base de datos y la clave JWT están cifradas con `{cipher}` de Spring Cloud en `application.yml`. La llave `ENCRYPT_KEY` no está en el repositorio.
+
+**Sin la llave (perfil `dev`):** copia el archivo de ejemplo, cambia los valores y usa el perfil `dev`.
 
 ```bash
-docker-compose up -d
+cp .env.example .env
+docker compose up -d
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
-La BD se crea en `localhost:5432`, base `loan_simulator_db`, usuario `loan_user` / contraseña `loan_pass`.
+**Con la llave:** pon en `.env` la llave y las mismas credenciales que están cifradas, y ejecuta `mvn spring-boot:run` sin perfil.
 
----
-
-## Ejecutar la API
+**Para cifrar un valor nuevo:**
 
 ```bash
-mvn spring-boot:run
+export ENCRYPT_KEY=tu-llave
+mvn -q test-compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java \
+  -Dexec.classpathScope=test \
+  -Dexec.mainClass=com.loansimulator.api.herramientas.CifrarValor \
+  -Dexec.args="valor-a-cifrar"
 ```
+
+PostgreSQL solo toma el usuario y la contraseña la primera vez que crea la base. Si ya tenías el contenedor, bórralo con `docker compose down -v`. Eso elimina los datos locales, y Flyway vuelve a crear las tablas.
+
+La base `loan_simulator_db` queda en `localhost:5432`.
 
 Flyway aplica las migraciones automáticamente al iniciar:
 
@@ -38,6 +50,16 @@ Flyway aplica las migraciones automáticamente al iniciar:
 | `V1__init_schema.sql` | Tablas: periodicidades, tasas_autorizadas, usuarios, simulaciones, tabla_amortizacion |
 | `V2__functions_amortizacion.sql` | Función PL/pgSQL `generar_tabla_amortizacion` |
 | `V3__seed_data.sql` | Datos iniciales + usuario admin |
+
+---
+
+## Pruebas
+
+```bash
+mvn test
+```
+
+Necesitas Docker: las pruebas levantan un PostgreSQL temporal con Testcontainers.
 
 ---
 
