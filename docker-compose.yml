@@ -6,14 +6,14 @@ services:
     container_name: loan_simulator_postgres
     environment:
       POSTGRES_DB: loan_simulator_db
-      POSTGRES_USER: loan_user
-      POSTGRES_PASSWORD: loan_pass
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U loan_user -d loan_simulator_db"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d loan_simulator_db"]
       interval: 10s
       timeout: 5s
       retries: 5

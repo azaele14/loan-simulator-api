@@ -1,0 +1,8 @@
+# Perfil para ejecutar el proyecto sin la llave de cifrado: toma los valores de tu archivo .env.
+spring:
+  datasource:
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+jwt:
+  secret: ${JWT_SECRET}

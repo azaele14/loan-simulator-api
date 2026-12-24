@@ -1,11 +1,18 @@
+# Los valores {cipher} se descifran al iniciar con la llave ENCRYPT_KEY.
+encrypt:
+  key: ${ENCRYPT_KEY:}
+
 spring:
   application:
     name: loan-simulator-api
 
+  config:
+    import: optional:file:.env[.properties]
+
   datasource:
     url: jdbc:postgresql://localhost:5432/loan_simulator_db
-    username: loan_user
-    password: loan_pass
+    username: '{cipher}7927f45690a1044c02b0c46b932b34ffd590bcf928abd509bf43697f04a0c30c'
+    password: '{cipher}dbc9ef775807d920a5fd49203d288cf23b4f99e00d5850a429f78c2a0041bae154a059de73f4bc25b96871afa7049b497ccaea21e534db5f4796fa94981795bb'
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -27,7 +34,7 @@ server:
 
 # JWT Configuration
 jwt:
-  secret: 5b7e9c3f2a1d8e4f6b0c3a7d2e5f8b1c4a9d6e3f0b7c2a5d8e1f4b7c0a3d6e9f
+  secret: '{cipher}21b5a58f7f3388c2fc8f1f7110b95869e4993855a542d2e25719e0a1bb0d9018fa3eb6bd149daad5024eaa7443ca6500a698e5cc13de99e79e7630f8f4db8e4b1779a8fa259091a1cb98063c1c19100c1671fede04a5a3d9fbe36341f157f704ece2cc7e7e53934f80bcdd9bead04687f217a5f9a573e3e78f2e5383b8467cf0'
   expiration-ms: 86400000  # 24 hours
 
 # OpenAPI
