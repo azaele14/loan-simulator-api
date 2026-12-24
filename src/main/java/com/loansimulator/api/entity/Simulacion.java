@@ -34,6 +34,9 @@ public class Simulacion {
     @Column(nullable = false, length = 20)
     private String metodo;
 
+    @Column(name = "comision_apertura", nullable = false, precision = 15, scale = 2)
+    private BigDecimal comisionApertura;
+
     @Column(length = 50)
     private String usuario;
 

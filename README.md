@@ -50,6 +50,7 @@ Flyway aplica las migraciones automáticamente al iniciar:
 | `V1__init_schema.sql` | Tablas: periodicidades, tasas_autorizadas, usuarios, simulaciones, tabla_amortizacion |
 | `V2__functions_amortizacion.sql` | Función PL/pgSQL `generar_tabla_amortizacion` |
 | `V3__seed_data.sql` | Datos iniciales + usuario admin |
+| `V4__comision_apertura.sql` | Columna `comision_apertura` en simulaciones |
 
 ---
 
@@ -266,5 +267,6 @@ loan-simulator-api/
         └── db/migration/
             ├── V1__init_schema.sql
             ├── V2__functions_amortizacion.sql
-            └── V3__seed_data.sql
+            ├── V3__seed_data.sql
+            └── V4__comision_apertura.sql
 ```

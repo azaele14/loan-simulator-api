@@ -7,6 +7,7 @@ import com.loansimulator.api.dto.response.SimulacionResponse;
 import com.loansimulator.api.dto.response.TablaAmortizacionResponse;
 import com.loansimulator.api.model.MetodoAmortizacion;
 import com.loansimulator.api.service.SimuladorService;
+import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -35,6 +36,9 @@ class SimulacionIntegrationTest {
 
     @Autowired
     private SimuladorService simulador;
+
+    @Autowired
+    private EntityManager entityManager;
 
     @Test
     void metodoFrancesTieneCuotaFijaYLiquidaElSaldo() {
@@ -68,6 +72,17 @@ class SimulacionIntegrationTest {
         BigDecimal conComision = simular(MetodoAmortizacion.FRANCES, "500.00").getCatPorcentaje();
 
         assertThat(conComision).isGreaterThan(sinComision);
+    }
+
+    @Test
+    void alConsultarLaSimulacionElCatConservaLaComision() {
+        SimulacionResponse creada = simular(MetodoAmortizacion.FRANCES, "500.00");
+        entityManager.flush();
+        entityManager.clear();
+
+        SimulacionResponse consultada = simulador.obtenerPorId(creada.getSimulacionId());
+
+        assertThat(consultada.getCatPorcentaje()).isEqualByComparingTo(creada.getCatPorcentaje());
     }
 
     private SimulacionResponse simular(MetodoAmortizacion metodo, String comision) {
