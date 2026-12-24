@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 
 @Slf4j
@@ -43,12 +44,15 @@ public class SimuladorService {
         }
 
         // 2. Persistir simulación
+        BigDecimal comision = request.getComisionApertura() != null
+                ? request.getComisionApertura().setScale(2, RoundingMode.HALF_UP) : BigDecimal.ZERO;
         Simulacion simulacion = Simulacion.builder()
                 .monto(request.getMonto())
                 .tasa(tasa)
                 .periodicidad(periodicidad)
                 .numPeriodos(request.getNumPeriodos())
                 .metodo(request.getMetodo().name())
+                .comisionApertura(comision)
                 .usuario(username)
                 .build();
         simulacion = simulacionRepository.save(simulacion);
@@ -65,8 +69,6 @@ public class SimuladorService {
 
         // 5. Calcular CAT usando Newton-Raphson (IRR)
         List<BigDecimal> pagos = filas.stream().map(TablaAmortizacion::getCuota).toList();
-        BigDecimal comision    = request.getComisionApertura() != null
-                ? request.getComisionApertura() : BigDecimal.ZERO;
         BigDecimal cat = catCalculator.calcular(request.getMonto(), pagos,
                 periodicidad.getPeriodosAnio(), comision);
 
@@ -84,7 +86,7 @@ public class SimuladorService {
 
         List<BigDecimal> pagos = filas.stream().map(TablaAmortizacion::getCuota).toList();
         BigDecimal cat = catCalculator.calcular(simulacion.getMonto(), pagos,
-                simulacion.getPeriodicidad().getPeriodosAnio(), BigDecimal.ZERO);
+                simulacion.getPeriodicidad().getPeriodosAnio(), simulacion.getComisionApertura());
 
         return SimulacionResponse.from(simulacion, simulacion.getTasa(),
                 simulacion.getPeriodicidad(), filas, cat);
